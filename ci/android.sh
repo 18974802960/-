@@ -26,3 +26,5 @@ fi
 "$B/zipalign" -c 4 out/Jianliu-Android.apk
 "$B/aapt" dump badging out/Jianliu-Android.apk
 sha256sum out/Jianliu-Android.apk
+
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then source ci/device.sh; fi
