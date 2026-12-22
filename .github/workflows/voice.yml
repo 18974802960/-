@@ -1,0 +1,16 @@
+name: Check offline Android speech
+on:
+  push:
+    branches: [main]
+    paths: ['ci/voice.sh','android/native/voice.c']
+permissions:
+  contents: read
+jobs:
+  speech:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash ci/voice.sh
