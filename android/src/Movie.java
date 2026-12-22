@@ -15,21 +15,44 @@ final class Movie {
   interface Notify {void show(String msg);}
   static final class Source implements Closeable{
     MediaMetadataRetriever reader=new MediaMetadataRetriever();
-    int duration;
+    int duration,count,first;
+    boolean indexed;
+    List<Bitmap> batch;
+    void clearBatch(){
+      if(batch!=null)for(Bitmap b:batch)if(b!=null&&!b.isRecycled())b.recycle();
+      batch=null;
+    }
     Source(Context context, Uri uri)throws Exception{
       try{
         reader.setDataSource(context,uri);
         duration=Integer.parseInt(reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
+        try{
+          count=Integer.parseInt(reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT));
+          int w=Integer.parseInt(reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
+          int h=Integer.parseInt(reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+          indexed=w*h<=1280*720&&count>1&&"0".equals(reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION));
+        }catch(Exception ignored){indexed=false;}
         require(duration>=1100&&duration<=180000,"单个视频应在一秒多到三分钟之间");
       }catch(Exception e){close();throw e;}
     }
     Bitmap frame(long us,int width,int height)throws Exception{
       require(us<duration*1000L,"镜头超出原片时长");
+      if(indexed&&width==W){
+        int idx=(int)Math.min(count-1,Math.round((double)us*count/(1000d*duration)));
+        try{
+          if(batch==null||idx<first||idx>=first+batch.size()){
+            clearBatch();first=idx;
+            batch=reader.getFramesAtIndex(first,Math.min(6,count-first));
+          }
+          Bitmap src=batch.get(idx-first);
+          if(src!=null)return src.copy(Bitmap.Config.ARGB_8888,false);
+        }catch(RuntimeException ignored){clearBatch();indexed=false;}
+      }
       Bitmap bmp=reader.getScaledFrameAtTime(us,MediaMetadataRetriever.OPTION_CLOSEST,width,height);
       require(bmp!=null,"原片无法解码，请尝试 H.264 MP4");
       return bmp;
     }
-    public void close(){try{reader.release();}catch(Exception ignored){}}
+    public void close(){clearBatch();try{reader.release();}catch(Exception ignored){}}
   }
   static final class Layer{
     final Bitmap target;

@@ -33,7 +33,7 @@ test -f "$ANDROID_AVD_HOME/studio_test.avd/config.ini"
 printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$ANDROID_AVD_HOME/studio_test.avd" > "$ANDROID_AVD_HOME/studio_test.ini"
 emulator -list-avds
 adb start-server
-emulator -avd studio_test -no-window -no-boot-anim -no-audio -no-snapshot -no-metrics -gpu swiftshader -cores 2 -memory 3072 >build/emulator.log 2>&1 &
+emulator -avd studio_test -no-window -no-boot-anim -no-audio -no-snapshot -no-metrics -gpu swiftshader -cores 2 -memory 4096 >build/emulator.log 2>&1 &
 EMU=$!
 trap 'kill "$EMU" 2>/dev/null || true' EXIT
 for n in {1..110}; do
@@ -42,10 +42,17 @@ for n in {1..110}; do
   sleep 3
 done
 adb shell input keyevent 82 || true
-adb install -r out/Jianliu-Android.apk
-adb install -r build/probe/signed.apk
+adb install --no-incremental -r out/Jianliu-Android.apk
+adb install --no-incremental -r build/probe/signed.apk
+adb logcat -c
 timeout 300 adb shell am instrument -w studio.jianliu.devicecheck/studio.jianliu.mobile.DeviceProbe | tee build/report.txt
+if grep -q 'Process crashed' build/report.txt && adb logcat -d >build/android.log && grep -q 'depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc' build/android.log; then
+  echo 'System font service restarted during emulator boot. Re-run full validation after stabilization.'
+  sleep 15
+  timeout 300 adb shell am instrument -w studio.jianliu.devicecheck/studio.jianliu.mobile.DeviceProbe | tee build/report.txt
+fi
 if ! grep -q JIANLIU_OK build/report.txt; then
-  adb logcat -d -t 450 | grep -Ei "AndroidRuntime|chromium|jianliu|MediaCodec|System.err" | tail -90 || true
+  adb logcat -b crash -d | tail -50 || true
+  adb logcat -d -t 2000 | grep -Ei "AndroidRuntime|chromium|jianliu|MediaCodec|System.err" | tail -90 || true
   exit 1
 fi
