@@ -22,10 +22,18 @@ if [ -c /dev/kvm ]; then
   sudo setfacl -m "u:$(id -un):rw" /dev/kvm
 fi
 IMG='system-images;android-34;google_apis;x86_64'
-sdkmanager "$IMG" 'emulator' 'platform-tools'
-echo no | avdmanager create avd --force --name studio_test --package "$IMG" --device pixel_4
+sdkmanager "$IMG" 'emulator' 'platform-tools' >build/sdk.log 2>&1 || { tail -40 build/sdk.log; exit 1; }
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+export ANDROID_EMULATOR_HOME="$HOME/.android"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | avdmanager create avd --force --name studio_test --package "$IMG" --device pixel_4 --path "$ANDROID_AVD_HOME/studio_test.avd"
+avdmanager list avd
+test -f "$ANDROID_AVD_HOME/studio_test.avd/config.ini"
+printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-34\n' "$ANDROID_AVD_HOME/studio_test.avd" > "$ANDROID_AVD_HOME/studio_test.ini"
+emulator -list-avds
 adb start-server
-emulator -avd studio_test -no-window -no-boot-anim -no-audio -no-snapshot -no-metrics -gpu swiftshader_indirect -cores 2 -memory 3072 >build/emulator.log 2>&1 &
+emulator -avd studio_test -no-window -no-boot-anim -no-audio -no-snapshot -no-metrics -gpu swiftshader -cores 2 -memory 3072 >build/emulator.log 2>&1 &
 EMU=$!
 trap 'kill "$EMU" 2>/dev/null || true' EXIT
 for n in {1..110}; do
