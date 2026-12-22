@@ -1,0 +1,54 @@
+name: Jianliu installers
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'BUILD.txt'
+permissions:
+  contents: read
+concurrency:
+  group: jianliu-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: bash ci/android.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jianliu-Android.apk
+          path: out/Jianliu-Android.apk
+          archive: false
+          if-no-files-found: error
+  windows:
+    name: Windows setup
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: ./ci/windows.ps1
+        shell: pwsh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Jianliu-Windows-Setup.exe
+          path: out/Jianliu-Windows-Setup.exe
+          archive: false
+          if-no-files-found: error
