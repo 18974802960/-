@@ -1,0 +1,15 @@
+out/
+build/
+*.apk
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pem
+*.exe
+*.local
+.env
+.env.*
+node_modules/
+Thumbs.db
+.DS_Store
