@@ -4,14 +4,16 @@
 
 ## 安装
 
-打开 [安装包构建记录](../../actions/workflows/build.yml)，进入成功的构建，从 Artifacts 区域选择对应文件。构建下载需要登录 GitHub，文件有保留期限。
+以下链接可直接下载 **1.1 公开测试版**，无需登录 GitHub。安卓手机可以独立使用。
 
 | 版本 | 运行环境 | 输出 |
 | --- | --- | --- |
-| Jianliu-Android.apk | Android 10 以上，使用更新过的 Android System WebView | 720 × 1280，H.264 与 AAC，30 帧每秒 |
-| Jianliu-Windows-Setup.exe | Windows 10 或 11，64 位 x86 电脑 | 1080 × 1920，H.264 与 AAC，30 帧每秒 |
+| [Jianliu-Android.apk](https://github.com/18974802960/-/releases/download/v1.1.0-beta.1/Jianliu-Android.apk) | Android 10 及以上，使用更新过的 Android System WebView | 720 × 1280，H.264 与 AAC，30 帧每秒 |
+| [Jianliu-Windows-Setup.exe](https://github.com/18974802960/-/releases/download/v1.1.0-beta.1/Jianliu-Windows-Setup.exe) | Windows 10 或 11，64 位 x86 电脑 | 1080 × 1920，H.264 与 AAC，30 帧每秒 |
 
-安卓包使用每次构建新建的测试证书。不同证书无法覆盖安装，请在换版前备份字幕、文案和复盘记录，确认备份后再卸载旧测试版。Windows 测试安装包没有商业代码签名。请核对构建页面列出的 SHA-256。安装时遵循设备的安全策略。
+[公开测试版发布页](https://github.com/18974802960/-/releases/tag/v1.1.0-beta.1) · [SHA-256 校验码](https://github.com/18974802960/-/releases/download/v1.1.0-beta.1/SHA256SUMS.txt) · [构建与设备测试](https://github.com/18974802960/-/actions/runs/51194747239) · [安装和下载验证](https://github.com/18974802960/-/actions/runs/51195321196)
+
+安卓包使用每次构建新建的测试证书。不同证书无法覆盖安装，请在换版前备份字幕、文案和复盘记录，确认备份后再卸载旧测试版。Windows 测试安装包没有商业代码签名。请核对上方链接中的 SHA-256 校验码。安装时遵循设备的安全策略。
 
 Windows 在当前用户账户下安装，包含 Node.js 和 FFmpeg。双击桌面快捷方式，保留本机服务窗口，在自动打开的浏览器中操作。如果没有自动打开，复制窗口显示的本机地址。关闭窗口可以停止服务。安卓版本独立运行，不依赖电脑。
 
